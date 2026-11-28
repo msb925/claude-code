@@ -299,8 +299,12 @@ const DEFAULT_SOUND_MODES = [
   ['PURE DIRECT', 'Pure Direct'], ['STEREO', 'Stereo'], ['MCH STEREO', 'Multi Ch Stereo'], ['VIRTUAL', 'Virtual'],
 ].map(([code, label]) => ({ code, label }));
 
-const normList = (list, fallback) => (Array.isArray(list) && list.length ? list : fallback)
-  .map((x) => (typeof x === 'string' ? { code: x, label: x } : { code: x.code, label: x.label || x.code }));
+// An entry is a code string, { code, label }, or { name, label } where name is the name
+// the input was given on the receiver (resolved to its code at runtime, telnet only).
+const normList = (list, fallback) => (Array.isArray(list) ? list : fallback)
+  .map((x) => (typeof x === 'string'
+    ? { code: x, label: x }
+    : { code: x.code || null, name: x.name || null, label: x.label || x.name || x.code }));
 
 const DENON_CMD_RE = /^[A-Z0-9][A-Z0-9 ?/.\-:+]{0,39}$/i;
 
@@ -318,6 +322,7 @@ class DenonReceiver extends EventEmitter {
     this.protocol = cfg.protocol === 'http' ? 'http' : 'telnet';
     this.port = cfg.port || (this.protocol === 'telnet' ? 23 : 80);
     this.zones = cfg.zones || ['main', 'zone2'];
+    this.inputsConfigured = Array.isArray(cfg.inputs);
     this.inputs = normList(cfg.inputs, DEFAULT_INPUTS);
     this.soundModes = normList(cfg.soundModes, DEFAULT_SOUND_MODES);
     this.extraButtons = (cfg.extraButtons || []).filter((b) => b && b.label && DENON_CMD_RE.test(b.cmd || ''));
@@ -330,6 +335,8 @@ class DenonReceiver extends EventEmitter {
     this.state = {
       power: null,
       soundMode: null,
+      sourceNames: {}, // input code -> name set on the receiver (from SSFUN)
+      sourceUsed: {},  // input code -> false if hidden via Source Delete (from SSSOD)
       main: { power: null, volume: null, mute: null, input: null },
       zone2: { power: null, volume: null, mute: null, input: null },
     };
@@ -358,7 +365,7 @@ class DenonReceiver extends EventEmitter {
       this.failures = 0;
       this.lastError = null;
       this.queue = [];
-      ['PW?', 'ZM?', 'MV?', 'MU?', 'SI?', 'MS?'].forEach((c) => this.enqueue(c));
+      ['PW?', 'ZM?', 'MV?', 'MU?', 'SI?', 'MS?', 'SSFUN ?', 'SSSOD ?'].forEach((c) => this.enqueue(c));
       if (this.zones.includes('zone2')) ['Z2?', 'Z2MU?'].forEach((c) => this.enqueue(c));
       clearInterval(this.healthTimer);
       this.healthTimer = setInterval(() => this.enqueue('PW?'), 60000);
@@ -406,7 +413,19 @@ class DenonReceiver extends EventEmitter {
   parseLine(line) {
     const s = this.state;
     const z2 = s.zone2;
-    if (line.startsWith('PW')) s.power = line.slice(2);
+    if (line.startsWith('SSFUN') || line.startsWith('SSSOD')) {
+      const rest = line.slice(5).trim();
+      const sp = rest.lastIndexOf(' ');
+      if (rest === 'END' || sp <= 0) return;
+      const code = rest.slice(0, sp);
+      if (line.startsWith('SSFUN')) {
+        // SSFUN<code> <name>: the name may contain spaces, the code never does.
+        const first = rest.indexOf(' ');
+        s.sourceNames[rest.slice(0, first)] = rest.slice(first + 1).trim();
+      } else {
+        s.sourceUsed[code] = rest.slice(sp + 1) !== 'DEL';
+      }
+    } else if (line.startsWith('PW')) s.power = line.slice(2);
     else if (line.startsWith('ZM')) s.main.power = line.slice(2);
     else if (line.startsWith('MVMAX')) { /* receiver's own max; ignore */ }
     else if (line.startsWith('MV')) s.main.volume = parseVolume(line.slice(2));
@@ -482,6 +501,21 @@ class DenonReceiver extends EventEmitter {
     }
   }
 
+  // Inputs as the UI should show them, using the names set on the receiver when it reports them.
+  resolvedInputs() {
+    const names = this.state.sourceNames;
+    const byName = (n) => Object.keys(names).find((c) => names[c].toLowerCase() === String(n).toLowerCase()) || null;
+    if (this.inputsConfigured) {
+      return this.inputs.map((i) => {
+        const code = i.code || (i.name ? byName(i.name) : null);
+        return { code, label: i.label || names[code] || code };
+      });
+    }
+    const codes = Object.keys(names);
+    if (!codes.length) return this.inputs;
+    return codes.filter((c) => this.state.sourceUsed[c] !== false).map((c) => ({ code: c, label: names[c] }));
+  }
+
   formatVolume(v, zone) {
     let n = Math.max(0, Math.min(Number(v), this.maxVolume));
     if (zone === 'zone2') n = Math.round(n);
@@ -504,7 +538,7 @@ class DenonReceiver extends EventEmitter {
       connected: this.connected,
       error: this.connected ? null : this.lastError,
       zones: this.zones,
-      inputs: this.inputs,
+      inputs: this.resolvedInputs(),
       soundModes: this.soundModes,
       extraButtons: this.extraButtons,
       maxVolume: this.maxVolume,

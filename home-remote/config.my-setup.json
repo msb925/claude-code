@@ -57,47 +57,21 @@
       ]
     },
     {
-      "name": "Theater · AVR-X3400H",
+      "name": "ButtKickers · AVR-X3400H",
       "host": "192.168.1.61",
       "protocol": "telnet",
       "zones": [
         "main"
       ],
       "maxVolume": 75,
-      "extraButtons": [
+      "inputs": [
         {
-          "label": "Quick Select 1",
-          "cmd": "MSQUICK1"
-        },
-        {
-          "label": "Quick Select 2",
-          "cmd": "MSQUICK2"
-        },
-        {
-          "label": "Quick Select 3",
-          "cmd": "MSQUICK3"
-        },
-        {
-          "label": "Quick Select 4",
-          "cmd": "MSQUICK4"
-        },
-        {
-          "label": "Night Mode",
-          "cmd": "PSDYNVOL HEV"
-        },
-        {
-          "label": "Night Mode Off",
-          "cmd": "PSDYNVOL OFF"
-        },
-        {
-          "label": "Dynamic EQ On",
-          "cmd": "PSDYNEQ ON"
-        },
-        {
-          "label": "Dynamic EQ Off",
-          "cmd": "PSDYNEQ OFF"
+          "name": "Buttkickers",
+          "label": "Buttkickers"
         }
-      ]
+      ],
+      "soundModes": [],
+      "extraButtons": []
     }
   ],
   "scenes": [

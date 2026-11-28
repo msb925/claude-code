@@ -38,7 +38,9 @@ Browsers can't talk to these devices directly. The Harmony hub's local API needs
 | `denonReceivers[]` | `name`, `host`, `protocol` (`telnet` or `http`), `zones` (`["main","zone2"]`), `maxVolume` (a safety cap for the slider and scenes, default 80). Optional: `inputs`, `soundModes`, `extraButtons`. |
 | `scenes[]` | `name`, `icon`, and `steps`, run in order (see below). |
 
-**Inputs and sound modes** are lists of `{ "code": "...", "label": "..." }`. Use the receiver's input codes: `SAT/CBL`, `GAME`, `MPLAY`, `BD`, `DVD`, `TV`, `AUX1`, `CD`, `PHONO`, `TUNER`, `NET`, `BT`, `USB/IPOD`, and so on. The labels can be anything, such as "Apple TV". Leave a list out to get sensible defaults.
+**Inputs and sound modes** are lists of `{ "code": "...", "label": "..." }`. Use the receiver's input codes: `SAT/CBL`, `GAME`, `MPLAY`, `BD`, `DVD`, `TV`, `AUX1`, `CD`, `PHONO`, `TUNER`, `NET`, `BT`, `USB/IPOD`, and so on. The labels can be anything, such as "Apple TV".
+
+If you leave `inputs` out, a telnet-connected receiver supplies its own list: the names you gave inputs on the receiver, without the inputs you hid with Source Delete. If you renamed an input but don't know its code, refer to it by that name with `{ "name": "Buttkickers" }` and the app looks up the code when it connects. Use `"soundModes": []` or `"extraButtons": []` to hide those sections for a receiver.
 
 **Extra buttons** send any raw Denon command, for example `{ "label": "Night Mode", "cmd": "PSDYNVOL HEV" }`. See Denon's "AVR control protocol" PDF for your model for the full command list.
 

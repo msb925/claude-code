@@ -234,7 +234,7 @@ function inputLabel(rx, input) {
   const m = rx.inputs.find((i) => sameInput(i, input));
   return m ? m.label : input;
 }
-const sameInput = (i, v) => v && (i.code.toLowerCase() === String(v).toLowerCase() || i.label.toLowerCase() === String(v).toLowerCase());
+const sameInput = (i, v) => !!v && [i.code, i.label].some((x) => x && x.toLowerCase() === String(v).toLowerCase());
 
 function renderReceivers() {
   if (!state.denon.length) return `<div class="empty">No Denon receivers configured.</div>`;
@@ -253,9 +253,12 @@ function renderReceivers() {
         <button class="btn" data-act="dcmd" data-rx="${rx.id}" data-cmd="MVUP" data-repeat ${dis}>+</button>
         <button class="btn ${s.main.mute ? 'on' : ''}" style="width:auto;padding:0 14px;font-size:15px" data-act="toggle" data-rx="${rx.id}" data-kind="mute" ${dis}>🔇</button>
       </div>
-      <input type="range" min="0" max="${rx.maxVolume}" step="0.5" value="${s.main.volume ?? 0}" data-vol="${rx.id}" data-zone="main" ${dis} aria-label="Main zone volume">
-      <h3>Input</h3>
-      <div class="grid tight">${rx.inputs.map((i) => `<button class="btn small ${sameInput(i, s.main.input) ? 'on' : ''}" data-act="dcmd" data-rx="${rx.id}" data-cmd="SI${esc(i.code)}" ${dis}>${esc(i.label)}</button>`).join('')}</div>`;
+      <input type="range" min="0" max="${rx.maxVolume}" step="0.5" value="${s.main.volume ?? 0}" data-vol="${rx.id}" data-zone="main" ${dis} aria-label="Main zone volume">`;
+    if (rx.inputs.length) {
+      out += `<h3>Input</h3><div class="grid tight">${rx.inputs.map((i) => (i.code
+        ? `<button class="btn small ${sameInput(i, s.main.input) ? 'on' : ''}" data-act="dcmd" data-rx="${rx.id}" data-cmd="SI${esc(i.code)}" ${dis}>${esc(i.label)}</button>`
+        : `<button class="btn small" disabled title="Not found on the receiver yet">${esc(i.label)}</button>`)).join('')}</div>`;
+    }
 
     if (rx.soundModes.length) {
       out += `<h3>Sound mode</h3><div class="mode">Now: <b>${esc(s.soundMode || '--')}</b></div><div class="grid tight" style="margin-top:8px">${
@@ -280,7 +283,7 @@ function renderReceivers() {
         <div class="field row" style="margin-top:8px"><span class="sub" style="margin:0">Source</span>
           <select data-change="z2input" data-rx="${rx.id}" ${dis}>
             <option value="SOURCE" ${z.input === 'SOURCE' ? 'selected' : ''}>Same as main zone</option>
-            ${rx.inputs.map((i) => `<option value="${esc(i.code)}" ${sameInput(i, z.input) ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}
+            ${rx.inputs.filter((i) => i.code).map((i) => `<option value="${esc(i.code)}" ${sameInput(i, z.input) ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}
           </select></div></div>`;
     }
     return `${out}</div>`;
