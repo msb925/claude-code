@@ -1,0 +1,75 @@
+{
+  "port": 8080,
+  "bind": "0.0.0.0",
+
+  "harmonyHubs": [
+    { "name": "Theater",    "host": "192.168.1.50", "volumeReceiver": 0 },
+    { "name": "Media Room", "host": "192.168.1.51", "volumeReceiver": 1 }
+  ],
+
+  "denonReceivers": [
+    {
+      "name": "Theater · AVR-X3800H",
+      "host": "192.168.1.60",
+      "protocol": "telnet",
+      "zones": ["main"],
+      "maxVolume": 75,
+      "extraButtons": [
+        { "label": "Smart Select 1", "cmd": "MSSMART1" },
+        { "label": "Smart Select 2", "cmd": "MSSMART2" },
+        { "label": "Smart Select 3", "cmd": "MSSMART3" },
+        { "label": "Smart Select 4", "cmd": "MSSMART4" },
+        { "label": "Night Mode", "cmd": "PSDYNVOL HEV" },
+        { "label": "Night Mode Off", "cmd": "PSDYNVOL OFF" },
+        { "label": "Dynamic EQ On", "cmd": "PSDYNEQ ON" },
+        { "label": "Dynamic EQ Off", "cmd": "PSDYNEQ OFF" }
+      ]
+    },
+    {
+      "name": "Media Room · AVR-X3400H",
+      "host": "192.168.1.61",
+      "protocol": "telnet",
+      "zones": ["main"],
+      "maxVolume": 75,
+      "extraButtons": [
+        { "label": "Quick Select 1", "cmd": "MSQUICK1" },
+        { "label": "Quick Select 2", "cmd": "MSQUICK2" },
+        { "label": "Quick Select 3", "cmd": "MSQUICK3" },
+        { "label": "Quick Select 4", "cmd": "MSQUICK4" },
+        { "label": "Night Mode", "cmd": "PSDYNVOL HEV" },
+        { "label": "Night Mode Off", "cmd": "PSDYNVOL OFF" },
+        { "label": "Dynamic EQ On", "cmd": "PSDYNEQ ON" },
+        { "label": "Dynamic EQ Off", "cmd": "PSDYNEQ OFF" }
+      ]
+    }
+  ],
+
+  "scenes": [
+    {
+      "name": "Theater Off",
+      "icon": "⏻",
+      "steps": [
+        { "harmony": 0, "activity": "off" },
+        { "denon": 0, "cmd": "PWSTANDBY" }
+      ]
+    },
+    {
+      "name": "Media Room Off",
+      "icon": "⏻",
+      "steps": [
+        { "harmony": 1, "activity": "off" },
+        { "denon": 1, "cmd": "PWSTANDBY" }
+      ]
+    },
+    {
+      "name": "Everything Off",
+      "icon": "🌙",
+      "steps": [
+        { "harmony": 0, "activity": "off" },
+        { "harmony": 1, "activity": "off" },
+        { "denon": 0, "cmd": "PWSTANDBY" },
+        { "denon": 1, "cmd": "PWSTANDBY" }
+      ]
+    }
+  ]
+}
