@@ -103,3 +103,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 32px; }
 @media (min-width: 700px) {
   .remote-main { grid-template-columns: 90px 1fr 90px; }
 }
+
+/* Compact intensity card at the top of the Remote tab */
+.card.intensity { padding: 10px 14px 6px; }
+.card.intensity h2 { margin-bottom: 6px; font-size: 15px; }
+.card.intensity .btn { min-height: 40px; }
+.card.intensity .readout b { font-size: 22px; }
+.card.intensity input[type=range] { height: 28px; }
