@@ -31,6 +31,20 @@
         "main"
       ],
       "maxVolume": 75,
+      "inputs": [
+        {
+          "code": "GAME",
+          "label": "Nintendo"
+        },
+        {
+          "code": "SAT/CBL",
+          "label": "HTPC"
+        },
+        {
+          "code": "MPLAY",
+          "label": "Shield TV"
+        }
+      ],
       "extraButtons": [
         {
           "label": "Smart Select 1",
