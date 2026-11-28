@@ -62,10 +62,24 @@ If you leave `inputs` out, a telnet-connected receiver supplies its own list: th
 ## Troubleshooting
 - **Harmony stays offline:** check that the hub's IP is reachable on port 8088. Logitech has discontinued Harmony, but hubs still respond to this local API. If the Harmony app shows an "XMPP" option, enabling it doesn't hurt.
 - **Activities show but commands do nothing:** tap **↻ Reload** on the Devices tab after changing your Harmony setup in the Harmony app.
+- **The app opens on the PC but not on your phone (Windows):** allow port 8080 through the firewall. Run this in PowerShell as administrator, and make sure the network is set to *Private* in Settings → Network & internet:
+  `New-NetFirewallRule -DisplayName "Home Remote" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private`
 - **Receiver offline in standby:** set Network Control to *Always On* (step 3).
 
 ## Security
 The app has no login and is meant for your home LAN only. Don't forward its port to the internet. For remote access, use a VPN such as Tailscale or WireGuard.
+
+## Running it at boot (Windows)
+1. Close any command window where you ran `npm start`.
+2. In the `windows` folder, double-click **`install-startup.cmd`** and approve the administrator prompt. If Windows warns that the file came from the internet, choose **Run**.
+
+This creates a scheduled task named **Home Remote**. It starts the server 30 seconds after Windows boots, before anyone signs in, with no window open, and restarts it if it ever stops. Output goes to `server.log` in the `home-remote` folder.
+
+- **After editing `config.json`**, run `install-startup.cmd` again to restart the server with the new settings.
+- **If you move the folder**, run `install-startup.cmd` again from its new location.
+- **To stop it and remove it from startup**, run **`uninstall-startup.cmd`**.
+
+Phones still need the firewall to allow port 8080 (see Troubleshooting).
 
 ## Running it at boot (Linux / Raspberry Pi)
 ```ini
