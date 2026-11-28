@@ -1,0 +1,66 @@
+{
+  "port": 8080,
+  "bind": "0.0.0.0",
+
+  "harmonyHubs": [
+    { "name": "Living Room", "host": "192.168.1.50", "volumeReceiver": 0 },
+    { "name": "Bedroom", "host": "192.168.1.51" }
+  ],
+
+  "denonReceivers": [
+    {
+      "name": "Living Room AVR",
+      "host": "192.168.1.60",
+      "protocol": "telnet",
+      "zones": ["main", "zone2"],
+      "maxVolume": 75,
+      "inputs": [
+        { "code": "SAT/CBL", "label": "Cable" },
+        { "code": "GAME", "label": "PlayStation" },
+        { "code": "MPLAY", "label": "Apple TV" },
+        { "code": "BD", "label": "Blu-ray" },
+        { "code": "TV", "label": "TV Audio" },
+        { "code": "NET", "label": "HEOS" },
+        { "code": "BT", "label": "Bluetooth" }
+      ],
+      "extraButtons": [
+        { "label": "Dialog Enhancer On", "cmd": "PSDIL ON" },
+        { "label": "Night Mode", "cmd": "PSDYNVOL HEV" }
+      ]
+    },
+    { "name": "Patio AVR", "host": "192.168.1.61", "protocol": "http", "zones": ["main"] }
+  ],
+
+  "scenes": [
+    {
+      "name": "Movie Night",
+      "icon": "🎬",
+      "steps": [
+        { "harmony": 0, "activity": "Watch a Movie" },
+        { "denon": 0, "cmd": "SIBD" },
+        { "delay": 1500 },
+        { "denon": 0, "cmd": "MSMOVIE" },
+        { "denon": 0, "volume": 45 }
+      ]
+    },
+    {
+      "name": "Music on the Patio",
+      "icon": "🎵",
+      "steps": [
+        { "denon": 0, "cmd": "Z2ON" },
+        { "denon": 0, "cmd": "Z2NET" },
+        { "denon": 0, "zone": "zone2", "volume": 40 }
+      ]
+    },
+    {
+      "name": "Everything Off",
+      "icon": "⏻",
+      "steps": [
+        { "harmony": 0, "activity": "off" },
+        { "harmony": 1, "activity": "off" },
+        { "denon": 0, "cmd": "PWSTANDBY" },
+        { "denon": 1, "cmd": "PWSTANDBY" }
+      ]
+    }
+  ]
+}

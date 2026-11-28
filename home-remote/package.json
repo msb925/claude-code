@@ -1,0 +1,9 @@
+{
+  "name": "home-remote",
+  "version": "1.0.0",
+  "description": "One HTML5 web app for Logitech Harmony hubs and Denon AV receivers",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" }
+}

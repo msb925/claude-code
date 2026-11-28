@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#111418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Remote">
+  <title>Home Remote</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Home Remote</h1>
+    <span id="conn" class="conn" title="Server connection"></span>
+  </header>
+
+  <main>
+    <section id="view-activities" class="view active" aria-label="Activities"></section>
+    <section id="view-remote" class="view" aria-label="Remote"></section>
+    <section id="view-receivers" class="view" aria-label="Receivers"></section>
+    <section id="view-devices" class="view" aria-label="Devices"></section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="activities" class="active"><span class="ico">▶</span>Activities</button>
+    <button data-view="remote"><span class="ico">✥</span>Remote</button>
+    <button data-view="receivers"><span class="ico">🔊</span>Receiver</button>
+    <button data-view="devices"><span class="ico">☰</span>Devices</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
