@@ -34,6 +34,11 @@ class HarmonyHub extends EventEmitter {
     this.host = cfg.host;
     this.port = cfg.port || 8088;
     this.volumeReceiver = cfg.volumeReceiver ?? null;
+    // Receivers that power on with this hub's activities and off with it: [{ denon, input? }]
+    this.linkedReceivers = cfg.linkedReceivers || [];
+    // Extra volume control on this hub's Remote tab: { denon, label }
+    this.intensity = cfg.intensity || null;
+    this.poweredOn = undefined; // unknown until the first status from the hub
     this.ws = null;
     this.remoteId = cfg.remoteId || null;
     this.connected = false;
@@ -183,10 +188,12 @@ class HarmonyHub extends EventEmitter {
         this.loadConfig().catch(() => {});
       }
       if (d.configVersion != null) this.lastConfigVersion = d.configVersion;
+      this.notePower();
       this.emit('change');
     } else if (type.includes('startActivityFinished') && d.activityId != null) {
       this.currentActivity = String(d.activityId);
       this.activityStatus = this.currentActivity === '-1' ? 0 : 2;
+      this.notePower();
       this.emit('change');
     }
   }
@@ -222,6 +229,7 @@ class HarmonyHub extends EventEmitter {
     if (data.result != null) {
       this.currentActivity = String(data.result);
       this.activityStatus = this.currentActivity === '-1' ? 0 : 2;
+      this.notePower();
       this.emit('change');
     }
   }
@@ -237,13 +245,31 @@ class HarmonyHub extends EventEmitter {
     const activity = isOff ? { id: '-1', label: 'PowerOff' } : this.findActivity(ref);
     if (!activity) throw new Error(`unknown activity "${ref}" on ${this.name}`);
     this.activityStatus = activity.id === '-1' ? 3 : 1;
+    this.notePower();
     this.emit('change');
     await this.request('harmony.activityengine?runactivity', {
       async: 'true', timestamp: 0, args: { rule: 'start' }, activityId: activity.id,
     }, 60000);
     this.currentActivity = activity.id;
     this.activityStatus = activity.id === '-1' ? 0 : 2;
+    this.notePower();
     this.emit('change');
+  }
+
+  // Emit 'power' (true/false) when the hub goes from off to an activity or back.
+  // The first status after the server starts only sets the baseline, so a
+  // restart never switches linked receivers on or off by itself.
+  notePower() {
+    let on;
+    if (this.activityStatus === 1) on = true;
+    else if (this.activityStatus === 0 || this.activityStatus === 3) on = false;
+    else if (this.activityStatus === 2) on = this.currentActivity !== '-1';
+    else return;
+    if (this.poweredOn === undefined) { this.poweredOn = on; return; }
+    if (on !== this.poweredOn) {
+      this.poweredOn = on;
+      this.emit('power', on);
+    }
   }
 
   async pressAction(action, holdMs = 0) {
@@ -280,6 +306,7 @@ class HarmonyHub extends EventEmitter {
       activityStatus: this.activityStatus,
       configVersion: this.configVersion,
       volumeReceiver: this.volumeReceiver,
+      intensity: this.intensity,
       activities: (this.config?.activities || []).map((a) => ({ id: a.id, label: a.label })),
     };
   }
@@ -516,6 +543,14 @@ class DenonReceiver extends EventEmitter {
     return codes.filter((c) => this.state.sourceUsed[c] !== false).map((c) => ({ code: c, label: names[c] }));
   }
 
+  inputCode(ref) {
+    const r = String(ref).toLowerCase();
+    const hit = this.resolvedInputs().find((i) => i.code && [i.code, i.label].some((x) => x && x.toLowerCase() === r));
+    if (hit) return hit.code;
+    const names = this.state.sourceNames;
+    return Object.keys(names).find((c) => names[c].toLowerCase() === r) || null;
+  }
+
   formatVolume(v, zone) {
     let n = Math.max(0, Math.min(Number(v), this.maxVolume));
     if (zone === 'zone2') n = Math.round(n);
@@ -604,6 +639,34 @@ function main() {
     }, 100);
   };
   [...hubs, ...receivers].forEach((d) => d.on('change', broadcast));
+
+  // Linked receivers follow their hub: on when an activity starts, standby when the hub turns off.
+  for (const hub of hubs) {
+    hub.on('power', async (on) => {
+      for (const link of hub.linkedReceivers) {
+        const rx = receivers[link.denon];
+        if (!rx) continue;
+        try {
+          if (!on) {
+            hub.log(`turning off ${rx.name}`);
+            await rx.command('PWSTANDBY');
+            continue;
+          }
+          hub.log(`turning on ${rx.name}`);
+          const wasOn = rx.state.power === 'ON';
+          await rx.command('PWON');
+          if (link.input) {
+            if (!wasOn) await sleep(3000); // a Denon ignores input changes while it wakes up
+            const code = rx.inputCode(link.input);
+            if (code) await rx.command(`SI${code}`);
+            else hub.log(`input "${link.input}" not found on ${rx.name}`);
+          }
+        } catch (e) {
+          hub.log(`linked receiver ${rx.name}: ${e.message}`);
+        }
+      }
+    });
+  }
   setInterval(() => { for (const res of sseClients) res.write(': keepalive\n\n'); }, 25000);
 
   const sendJson = (res, code, obj) => {

@@ -175,7 +175,7 @@ function renderRemote() {
   if (!activity) {
     const acts = hub.activities.filter((a) => a.id !== '-1');
     return `${out}<div class="card"><div class="empty">No activity running. Start one:</div>
-      <div class="grid">${acts.map((a) => `<button class="btn activity-btn" data-act="activity" data-hub="${hub.id}" data-id="${esc(a.id)}" ${hub.connected ? '' : 'disabled'}>${esc(a.label)}</button>`).join('')}</div></div>`;
+      <div class="grid">${acts.map((a) => `<button class="btn activity-btn" data-act="activity" data-hub="${hub.id}" data-id="${esc(a.id)}" ${hub.connected ? '' : 'disabled'}>${esc(a.label)}</button>`).join('')}</div></div>${intensityCard(hub)}`;
   }
 
   const hb = (key, label, cls = '', repeat = false) => {
@@ -214,7 +214,32 @@ function renderRemote() {
 
   out += `<details data-key="allcmds"><summary>All commands for ${esc(activity.label)}</summary>${renderGroups(hub.id, groups)}</details>`;
   out += `</div>`;
-  return out;
+  return out + intensityCard(hub);
+}
+
+// A second volume control on the Remote tab, e.g. a receiver driving bass shakers.
+function intensityCard(hub) {
+  const rx = hub.intensity ? state.denon[hub.intensity.denon] : null;
+  if (!rx) return '';
+  const s = rx.state;
+  const v = s.main.volume;
+  const on = s.power === 'ON';
+  const dis = rx.connected ? '' : 'disabled';
+  let status;
+  if (!rx.connected) status = 'Offline';
+  else if (!on) status = 'Standby';
+  else if (s.main.mute) status = 'Muted';
+  else status = v != null ? `${Math.round((v / rx.maxVolume) * 100)}%` : '';
+  return `<div class="card"><h2>${esc(hub.intensity.label || rx.name)}<span class="spacer"></span>
+      <button class="btn power ${on ? 'on' : ''}" data-act="toggle" data-rx="${rx.id}" data-kind="power" ${dis}>⏻</button></h2>
+    <div class="vol">
+      <button class="btn" data-act="dcmd" data-rx="${rx.id}" data-cmd="MVDOWN" data-repeat ${dis}>−</button>
+      <div class="readout"><b>${v ?? '--'}</b><span>${status}</span></div>
+      <button class="btn" data-act="dcmd" data-rx="${rx.id}" data-cmd="MVUP" data-repeat ${dis}>+</button>
+      <button class="btn ${s.main.mute ? 'on' : ''}" style="width:auto;padding:0 14px;font-size:15px" data-act="toggle" data-rx="${rx.id}" data-kind="mute" ${dis}>🔇</button>
+    </div>
+    <input type="range" min="0" max="${rx.maxVolume}" step="0.5" value="${v ?? 0}" data-vol="${rx.id}" data-zone="main" ${dis} aria-label="${esc(hub.intensity.label || rx.name)}">
+  </div>`;
 }
 
 function renderGroups(hubId, groups) {

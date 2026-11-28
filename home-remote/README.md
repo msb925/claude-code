@@ -35,6 +35,8 @@ Browsers can't talk to these devices directly. The Harmony hub's local API needs
 | --- | --- |
 | `port`, `bind` | Where the web app listens (default `8080` on all interfaces). |
 | `harmonyHubs[]` | `name`, `host`. Optional: `port` (default 8088), and `volumeReceiver`, the index of a receiver whose volume the Remote tab's volume buttons control by default. |
+| `harmonyHubs[].linkedReceivers` | Receivers that follow this hub, e.g. `[{ "denon": 1, "input": "Buttkickers" }]`. When any activity starts, from the app or the physical remote, each one powers on and switches to `input` (optional; a code or the name set on the receiver). When the hub turns off, each one goes to standby. Restarting the server never switches anything by itself. |
+| `harmonyHubs[].intensity` | Adds a second volume control under this hub's Remote tab, e.g. `{ "denon": 1, "label": "ButtKicker intensity" }`. |
 | `denonReceivers[]` | `name`, `host`, `protocol` (`telnet` or `http`), `zones` (`["main","zone2"]`), `maxVolume` (a safety cap for the slider and scenes, default 80). Optional: `inputs`, `soundModes`, `extraButtons`. |
 | `scenes[]` | `name`, `icon`, and `steps`, run in order (see below). |
 

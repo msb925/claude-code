@@ -5,7 +5,17 @@
     {
       "name": "Theater",
       "host": "192.168.1.50",
-      "volumeReceiver": 0
+      "volumeReceiver": 0,
+      "linkedReceivers": [
+        {
+          "denon": 1,
+          "input": "Buttkickers"
+        }
+      ],
+      "intensity": {
+        "denon": 1,
+        "label": "ButtKicker intensity"
+      }
     },
     {
       "name": "Media Room",
