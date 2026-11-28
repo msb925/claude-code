@@ -4,7 +4,7 @@
   "harmonyHubs": [
     {
       "name": "Theater",
-      "host": "192.168.1.50",
+      "host": "10.0.0.30",
       "volumeReceiver": 0,
       "linkedReceivers": [
         {
@@ -19,13 +19,13 @@
     },
     {
       "name": "Media Room",
-      "host": "192.168.1.51"
+      "host": "10.0.0.46"
     }
   ],
   "denonReceivers": [
     {
       "name": "Theater · AVR-X3800H",
-      "host": "192.168.1.60",
+      "host": "10.0.0.150",
       "protocol": "telnet",
       "zones": [
         "main"
@@ -82,7 +82,7 @@
     },
     {
       "name": "ButtKickers · AVR-X3400H",
-      "host": "192.168.1.61",
+      "host": "10.0.0.57",
       "protocol": "telnet",
       "zones": [
         "main"
