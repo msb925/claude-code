@@ -145,6 +145,9 @@ function findFn(groups, names) {
 }
 
 function volTarget(hub) {
+  // A hub with no receiver of its own (e.g. a soundbar room) always uses Harmony volume,
+  // even if an older choice for it is still stored on this phone.
+  if (hub.volumeReceiver == null || !state.denon[hub.volumeReceiver]) return 'harmony';
   const saved = localStorage.getItem(`volTarget:${hub.id}`);
   if (saved != null) return saved;
   return hub.volumeReceiver != null && state.denon[hub.volumeReceiver] ? String(hub.volumeReceiver) : 'harmony';
@@ -164,7 +167,7 @@ function renderRemote() {
     out += `<select data-change="remoteHub">${state.harmony.map((h) => `<option value="${h.id}" ${h.id === hub.id ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>`;
   }
   out += `<div style="flex:1"><b>${hubStatus(hub)} ${activityLabel(hub)}</b></div>`;
-  if (state.denon.length) {
+  if (hub.volumeReceiver != null && state.denon[hub.volumeReceiver]) {
     out += `<select data-change="volTarget" data-hub="${hub.id}" title="Volume buttons control">
       <option value="harmony" ${vt === 'harmony' ? 'selected' : ''}>Vol: Harmony</option>
       ${state.denon.map((r) => `<option value="${r.id}" ${String(r.id) === vt ? 'selected' : ''}>Vol: ${esc(r.name)}</option>`).join('')}
